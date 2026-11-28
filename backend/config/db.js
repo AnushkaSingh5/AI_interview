@@ -28,7 +28,19 @@ const connectDB = async () => {
       connectTimeoutMS: 5000
     };
 
-    cached.promise = mongoose.connect(process.env.MONGODB_URI, opts).then((m) => {
+    const mongoUri =
+      process.env.MONGODB_URI ||
+      process.env.MONGO_URI ||
+      process.env.MONGODB_URL ||
+      process.env.DATABASE_URL;
+
+    if (!mongoUri) {
+      throw new Error(
+        'MongoDB connection string is missing. Please define MONGODB_URI or MONGO_URI in your environment variables.'
+      );
+    }
+
+    cached.promise = mongoose.connect(mongoUri, opts).then((m) => {
       console.log(`MongoDB Connected: ${m.connection.host}`);
       return m;
     });
